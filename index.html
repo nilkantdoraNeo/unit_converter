@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter | Complete Unit Conversion Tools</title>
+  <meta name="description" content="Use a complete unit conversion toolkit with 15+ converter categories, precision options, conversion tables, favorites, and recent history.">
+  <meta name="theme-color" content="#1a73e8">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("unitConverterTheme");
+        if (savedTheme === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (error) {
+        console.error("Theme initialization failed:", error);
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1a73e8"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/assets/site-theme.css">
+</head>
+<body class="min-h-full bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+    <header class="header-pill mb-8 rounded-2xl px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="/" class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Unit Converter</a>
+        <button id="theme-toggle" type="button" class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+          Toggle Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <article class="hero-gradient rounded-3xl px-6 py-7 text-white sm:px-8 sm:py-9">
+          <p class="mb-4 inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.13em]">Dashboard</p>
+          <h1 class="max-w-lg text-3xl font-bold leading-tight sm:text-4xl">Welcome to your smart Unit Converter toolkit.</h1>
+          <p class="mt-4 max-w-xl text-sm text-white/90 sm:text-base">
+            Quick calculations, conversion shortcuts, favorites, and beautiful interaction design inspired by modern utility dashboards.
+          </p>
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="rounded-2xl border border-white/25 bg-white/15 p-3">
+              <p class="text-xs text-white/80">Categories</p>
+              <p class="mt-1 text-2xl font-semibold">16+</p>
+            </div>
+            <div class="rounded-2xl border border-white/25 bg-white/15 p-3">
+              <p class="text-xs text-white/80">Instant</p>
+              <p class="mt-1 text-2xl font-semibold">Live</p>
+            </div>
+            <div class="rounded-2xl border border-white/25 bg-white/15 p-3">
+              <p class="text-xs text-white/80">History</p>
+              <p class="mt-1 text-2xl font-semibold">Saved</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card rounded-3xl p-6 sm:p-7">
+          <h2 class="panel-title text-xl font-semibold tracking-tight">Find Converter</h2>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Search by category, unit type, or keyword.</p>
+          <label for="converter-search" class="mt-5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Search</label>
+          <input id="converter-search" type="search" placeholder="Try: pressure, power, angle..." class="mt-2 w-full rounded-2xl border border-slate-300 bg-white px-5 py-4 text-lg text-slate-900 outline-none ring-primary transition placeholder:text-slate-400 focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" autocomplete="off">
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">Length</span>
+            <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">Pressure</span>
+            <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">Energy</span>
+            <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">Data</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="mb-10">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-2xl font-semibold tracking-tight">All Converters</h2>
+          <p id="search-status" class="text-sm font-medium text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <div id="converter-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </section>
+
+      <section class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <article class="soft-card rounded-3xl p-5 sm:p-6">
+          <h2 class="panel-title mb-4 text-xl font-semibold">Favorites</h2>
+          <ul id="favorite-list" class="space-y-3"></ul>
+          <p id="favorite-empty" class="text-sm text-slate-500 dark:text-slate-400">No favorites yet. Use the Add Favorite button on a converter page.</p>
+        </article>
+
+        <article class="soft-card rounded-3xl p-5 sm:p-6">
+          <h2 class="panel-title mb-4 text-xl font-semibold">Frequently Used</h2>
+          <ul id="frequent-list" class="space-y-3"></ul>
+          <p id="frequent-empty" class="text-sm text-slate-500 dark:text-slate-400">No converter usage yet. Open a converter to start tracking.</p>
+        </article>
+
+        <article class="soft-card rounded-3xl p-5 sm:p-6">
+          <h2 class="panel-title mb-4 text-xl font-semibold">Recent Conversions</h2>
+          <ul id="recent-list" class="space-y-3"></ul>
+          <p id="recent-empty" class="text-sm text-slate-500 dark:text-slate-400">No recent conversions yet.</p>
+          <div id="recent-pagination" class="mt-4 hidden items-center justify-between gap-3">
+            <button id="recent-prev" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+              Previous
+            </button>
+            <p id="recent-page-info" class="text-xs font-medium text-slate-500 dark:text-slate-400"></p>
+            <button id="recent-next" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+              Next
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <section class="glass-card mb-10 rounded-3xl p-5 sm:p-8">
+        <h2 class="panel-title mb-4 text-2xl font-semibold tracking-tight">A-Z Converter Directory</h2>
+        <div id="az-list" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></div>
+      </section>
+    </main>
+
+    <footer class="mt-6 border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <p>Professional unit conversion tools with instant results, formulas, and local history.</p>
+    </footer>
+  </div>
+
+  <script src="/assets/unit-catalog.js"></script>
+  <script src="/assets/home-app.js"></script>
+</body>
+</html>

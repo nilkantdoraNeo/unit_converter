@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter</title>
+  <meta name="description" content="Convert units instantly with formula display, precision control, conversion tables, and a complete converter catalog.">
+  <meta name="theme-color" content="#1a73e8">
+  <link rel="canonical" href="/converter/">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("unitConverterTheme");
+        if (savedTheme === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (error) {
+        console.error("Theme initialization failed:", error);
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1a73e8"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/assets/site-theme.css">
+  <script id="faq-schema" type="application/ld+json"></script>
+  <script id="webapp-schema" type="application/ld+json"></script>
+</head>
+<body class="min-h-full bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+    <header class="header-pill mb-6 rounded-2xl px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="/" class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Unit Converter</a>
+        <div class="flex items-center gap-2">
+          <a href="/" class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">All Converters</a>
+          <button id="theme-toggle" type="button" class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            Toggle Theme
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="ad-top" class="ad-slot mb-6 min-h-[90px] rounded-2xl"></div>
+
+    <main class="flex-1">
+      <section class="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_1fr]">
+        <article class="hero-gradient rounded-3xl px-6 py-7 text-white sm:px-8 sm:py-9">
+          <p class="inline-flex rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.13em]">Active Tool</p>
+          <h1 id="converter-title" class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Converter</h1>
+          <p id="converter-subtitle" class="mt-3 max-w-2xl text-sm text-white/90 sm:text-base"></p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button id="favorite-button" type="button" class="rounded-full border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">
+              Add Favorite
+            </button>
+            <button id="copy-result" type="button" class="rounded-full border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">
+              Copy Result
+            </button>
+          </div>
+        </article>
+
+        <article class="glass-card rounded-3xl p-5 sm:p-7">
+          <h2 class="panel-title text-xl font-semibold tracking-tight">Converted Output</h2>
+          <div class="mt-4 rounded-2xl border border-blue-100 bg-blue-50/90 p-5 dark:border-blue-900/40 dark:bg-blue-900/25">
+            <div class="flex flex-wrap items-center gap-2">
+              <output id="output-value" class="text-3xl font-bold text-primary sm:text-4xl">--</output>
+              <span id="output-unit" class="text-xl font-semibold text-slate-700 dark:text-slate-200"></span>
+            </div>
+            <p id="formula-line" class="mt-3 text-sm text-slate-600 dark:text-slate-300">Enter a number to start converting.</p>
+          </div>
+          <div class="mt-5">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Common Conversions</h3>
+            <div id="common-pairs" class="mt-2 flex flex-wrap gap-2"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="glass-card mb-8 rounded-3xl p-5 sm:p-7">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div>
+            <label for="input-value" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Value</label>
+            <input id="input-value" type="number" step="any" inputmode="decimal" placeholder="Enter a number" class="w-full rounded-2xl border border-slate-300 bg-white px-5 py-4 text-2xl text-slate-900 outline-none ring-primary transition placeholder:text-slate-400 focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500">
+          </div>
+          <div>
+            <label for="precision" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Precision</label>
+            <select id="precision" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-4 text-lg text-slate-900 outline-none ring-primary transition focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <option value="4">4 decimals</option>
+              <option value="6">6 decimals</option>
+              <option value="8" selected>8 decimals</option>
+              <option value="10">10 decimals</option>
+              <option value="12">12 decimals</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1fr_auto_1fr_auto] xl:items-end">
+          <div>
+            <label for="from-unit" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Convert from</label>
+            <select id="from-unit" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-4 text-lg text-slate-900 outline-none ring-primary transition focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"></select>
+          </div>
+          <div class="xl:pb-1">
+            <button id="swap-units" type="button" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 transition hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 xl:min-w-[115px]">Swap</button>
+          </div>
+          <div>
+            <label for="to-unit" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Convert to</label>
+            <select id="to-unit" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-4 text-lg text-slate-900 outline-none ring-primary transition focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"></select>
+          </div>
+          <div>
+            <label for="notation" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">Notation</label>
+            <select id="notation" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-4 text-lg text-slate-900 outline-none ring-primary transition focus:border-primary focus:ring-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <option value="standard" selected>Standard</option>
+              <option value="scientific">Scientific</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <article class="soft-card rounded-3xl p-5 sm:p-6">
+          <h2 class="panel-title mb-4 text-2xl font-semibold tracking-tight">Conversion Table</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                  <th class="px-3 py-2">Input</th>
+                  <th class="px-3 py-2">Output</th>
+                </tr>
+              </thead>
+              <tbody id="conversion-table"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="soft-card rounded-3xl p-5 sm:p-6">
+          <h2 class="panel-title mb-4 text-2xl font-semibold tracking-tight">All Units Conversion</h2>
+          <ul id="all-units-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></ul>
+        </article>
+      </section>
+
+      <section class="soft-card mb-8 rounded-3xl p-5 sm:p-8">
+        <h2 id="learn-heading" class="panel-title mb-4 text-2xl font-semibold tracking-tight">How Conversion Works</h2>
+        <div id="learn-block"></div>
+      </section>
+
+      <section class="soft-card mb-8 rounded-3xl p-5 sm:p-8">
+        <h2 class="panel-title mb-4 text-2xl font-semibold tracking-tight">Frequently Asked Questions</h2>
+        <div id="faq-list" class="space-y-4"></div>
+      </section>
+
+      <section class="soft-card mb-8 rounded-3xl p-5 sm:p-8">
+        <h2 class="panel-title mb-4 text-2xl font-semibold tracking-tight">Explore More Converters</h2>
+        <div id="related-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+      </section>
+    </main>
+
+    <div id="ad-bottom" class="ad-slot mb-6 min-h-[90px] rounded-2xl"></div>
+
+    <footer class="border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <p>Unit Converter with precision settings, formula mode, conversion tables, and favorites.</p>
+    </footer>
+  </div>
+
+  <script src="/assets/unit-catalog.js"></script>
+  <script src="/assets/converter-app.js"></script>
+</body>
+</html>
